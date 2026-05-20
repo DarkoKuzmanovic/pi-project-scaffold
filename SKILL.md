@@ -1,6 +1,6 @@
 ---
 name: pi-project-scaffold
-description: "Scaffold a fresh `.pi-project/` template (v0.2) in the current directory by interviewing the user about vision, scope, constraints, and milestones — then writing charter, plan, decisions, watch, polish, gotchas-link, VERSION, AGENTS.md, and the first session-log file. Triggers on phrases that contain the literal `pi-project` token: 'scaffold pi-project', 'init pi-project', 'set up .pi-project', 'create .pi-project', 'scaffold .pi-project'. Use ONLY for new projects with no existing `.pi-project/` folder."
+description: "Scaffold a fresh `.pi-project/` template (v0.2) in the current directory by interviewing the user about vision, scope, constraints, and milestones — then writing charter, plan, decisions, watch, polish, gotchas-link, VERSION, AGENTS.md, and the first session-log file. Triggers on phrases that contain the literal `pi-project` token: 'scaffold pi-project', 'init pi-project', 'set up .pi-project', 'create .pi-project', 'scaffold .pi-project', 'retroactively scaffold pi-project', 'backfill pi-project'. Use for new projects with no existing `.pi-project/` folder, or to backfill `.pi-project/` for projects whose initial milestone has already shipped (retroactive mode). Never overwrites existing `.pi-project/`."
 ---
 
 # Pi-Project Scaffold
@@ -20,6 +20,23 @@ Templates live in `templates/` next to this file. Each `.tmpl` file uses HTML co
 - One-shot scripts (<1 session of work) — recommend skipping the template entirely.
 - User just wants to discuss the methodology, not scaffold. Point to `Dev/Projects/pi-project/template.md` in their Obsidian vault.
 
+## Retroactive mode
+
+When the user asks to scaffold `.pi-project/` for a project whose initial milestone has already shipped (git history shows real work, no `.pi-project/` exists yet), apply these deviations to the standard flow:
+
+1. **Skip the forward-looking interview.** Vision, scope, constraints, and shipped milestones are derivable from code, README, and `git log`. Ask the user only for what is genuinely future-facing: which milestone to pursue next, what is *out* of scope going forward, any constraints not visible in code.
+
+2. **`plan.md`:** the shipped milestone goes under `## Done`, not `## Currently working on`. "Currently working on" gets the *next* milestone the user wants to pursue. See `templates/plan.md.tmpl` for the retroactive hint.
+
+3. **`session-log/`:** the milestone line and Summary section both deviate from the literal template — see `templates/session-log.md.tmpl` for the retroactive variants. Structure Summary as TWO bullet groups: one for the shipped milestone's work (anchor to commits where useful), one for the scaffold session itself.
+
+4. **`decisions.md`:** retroactively inferred decisions are honestly labeled, not faked. If "alternatives considered" was never an explicit comparison at the time of writing the code, write `**Inferred from code; alternatives not actively compared at decision time.**` instead of fabricating rejected options. Honest gaps beat fabricated rigor.
+
+5. **Skip Step 7's "M0 must ship user-visible value" grill rule.** M0 has already shipped — its nature is settled in git history, not negotiable. Do not challenge the user about whether M0 counts as "real work."
+
+**Fidelity caveat to surface to the user:** retroactive scaffolds work best *within the same session as the shipped work*, when alternatives and trade-offs are still in conversation memory. Weeks-old work means decisions are reconstructed, not recorded — surface this and let the user choose between "high-fidelity decisions they remember" and "best-effort reconstruction with caveats."
+
+**Never overwrite:** the "When NOT to use" rule still binds. If `.pi-project/` already exists, refuse and explain. Retroactive mode is for projects that never had `.pi-project/`, not for re-scaffolding.
 ## Pre-flight: environmental scan
 
 Before asking anything, run a single batched scan of the cwd:
