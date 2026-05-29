@@ -1,6 +1,6 @@
 # pi-project-scaffold
 
-A [Pi](https://github.com/anthropics/pi) skill that scaffolds a `.pi/project/` template (v0.4.0) in the current directory by classifying project risk (A temporary/learning, B architecture risk, C too much scope, D not sure), then interviewing the user about vision, scope, constraints, and milestones — and writing the risk-appropriate subset of charter, plan, decisions, watch, polish, gotchas-link, VERSION, AGENTS.md, and the first session-log file. Skinny (C/D) scaffolds skip `decisions.md`/`watch.md`/`polish.md`/`gotchas-link.md` and can be upgraded to full (B) coverage in-place if architecture risk emerges.
+A [Pi](https://github.com/anthropics/pi) skill that scaffolds a `.pi/project/` template (v0.4.1) in the current directory by classifying project risk (A temporary/learning, B architecture risk, C too much scope, D not sure), then interviewing the user about vision, scope, constraints, and milestones — and writing the risk-appropriate subset of charter, plan, decisions, watch, polish, gotchas-link, VERSION, AGENTS.md, and the first session-log file. Skinny (C/D) scaffolds skip `decisions.md`/`watch.md`/`polish.md`/`gotchas-link.md` and can be upgraded to full (B) coverage in-place if architecture risk emerges.
 
 ## What this is
 
@@ -15,6 +15,8 @@ The `.pi/project/` template is a lightweight, opinionated structure for tracking
 - **`session-log/`** — per-session activity log
 - **`VERSION`** — template version
 - **`AGENTS.md`** (at repo root) — orientation for future Pi sessions
+
+Version v0.4.1 adds the Cartographer-derived process gates: decision recording before implementation, plan-currency close-out, risk-triggered oracle framing, reviewer fix root-cause/workaround labels, freshness/write-target audit, and optional retrospective oracle.
 
 ## How to use
 

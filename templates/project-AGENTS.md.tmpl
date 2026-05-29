@@ -8,7 +8,7 @@ Canonical project state lives in `.pi/project/`. **This file's job is to keep
 that state from going stale.** It is not a re-statement of charter, plan, or
 decisions; read those directly when you need them.
 
-## Milestone oracle review (optional, user-decided)
+## Milestone oracle review (recommended for safety milestones, user-decided)
 
 After writing an implementation plan for a milestone (but before building
 tests or implementing), ask the user whether they want an **advisory-tier
@@ -16,13 +16,19 @@ reviewer** (e.g. an `oracle` subagent backed by a high-reasoning model) to
 review the plan for architectural issues. This catches design-level
 mistakes at spec+plan cost, not implementation cost.
 
-This section is **optional** — skip it if you don't have an oracle-tier
-subagent set up. If you do, the discipline below pays for itself the first
-time it catches a blocker that would otherwise become a `{MILESTONE}a`
-follow-up commit.
+Pre-implementation oracle review is **recommended** when the milestone touches
+safety boundaries: write targets, auth/secrets, external APIs, lifecycle
+ordering, scheduler/freshness state, or daemon/concurrency behavior. Skip the
+recommendation only when ALL of these are true:
+
+- Milestone touches **< 100 lines** of production code.
+- No new write targets, auth surfaces, or external API calls.
+- No safety invariant changes.
+- No lifecycle, scheduling, freshness, or ordering changes.
 
 **Trigger:** `ask_user` with options: yes (dispatch oracle) / no (proceed
-directly). This is ALWAYS a question — do not auto-decide.
+directly). This is ALWAYS a question — do not auto-decide. The default framing
+for qualifying milestones is "recommended", not merely "optional".
 
 **Oracle's role is bounded:**
 
@@ -34,6 +40,8 @@ directly). This is ALWAYS a question — do not auto-decide.
     race conditions on shared state)
   - Pipeline ordering (does step N require step N−1's output that doesn't
     exist yet?)
+  - External API contracts (are endpoint URLs, auth flows, and response
+    shapes verified against official docs/source, not assumed from memory?)
   - Edge cases the plan doesn't address
   - Test coverage gaps for the new behavior
   - Backward-compat / API contract issues with callers
@@ -45,7 +53,7 @@ model/agent identifier if available, findings verbatim or summarized, your
 response to each. If oracle flags blockers: revise the plan and re-ask the
 user before implementing.
 
-**Not a substitute for the post-commit `reviewer` step (step 6 below).**
+**Not a substitute for the post-commit `reviewer` step (step 8 below).**
 Oracle reviews the *design* (pre-code, advisory); `reviewer` reviews the
 *implementation* (post-commit, adversarial). Both are required per their
 stages — oracle catches what the plan got wrong, reviewer catches what the
@@ -62,14 +70,26 @@ The oracle dispatch for a re-plan should include:
 
 Record the re-plan in the session log under `## Re-plan` with date, oracle output, and your accepted revisions before continuing.
 
+## Pre-implementation checkpoint
+
+Before writing tests or code for M{N}:
+
+1. Record any new design decisions as M{N}-x entries in `decisions.md`.
+   If there are no new decisions, note "No new decisions for M{N}" in the
+   session log.
+2. Update `plan.md` to reflect the current milestone scope if it changed
+   during planning.
+
+
 ## Milestone close-out sequence (required — do not skip steps)
 
-Run all nine steps below before declaring any milestone done and starting the
-next one. Steps 1–5 run before the commit; steps 6–9 run after.
+Run the required steps below before declaring any milestone done and starting
+the next one. Steps 1–7 run before the commit; steps 8–11 run after. Step 12 is
+optional and periodic.
 
 **The implementation commit is a checkpoint, not the close.** The milestone
-is not done until step 9 passes — see `## Reviewer verdict` requirement in
-step 6.
+is not done until step 11 passes — see `## Reviewer verdict` requirement in
+step 8.
 
 Record findings under a `## Documentation hygiene` section in the session
 log, even if all scans are clean.
@@ -93,14 +113,23 @@ log, even if all scans are clean.
 5. **Charter drift.** Skim `.pi/project/charter.md` (it's short). Does the
    stated intent still match the code state? Note any drift, even if you
    don't act on it.
+6. **Plan currency.** Update `.pi/project/plan.md` to check off completed
+   items for this milestone before committing. If milestone scope changed
+   during implementation, update the checklist to match what was actually
+   built.
+7. **Freshness exclusion audit.** If this milestone adds a new write target
+   outside existing managed/generated outputs, verify freshness handling:
+   git status exclusions, filesystem fingerprint exclusions, and scheduler /
+   status classification. Record the assessment even if the answer is "no
+   new write targets".
 
 If any pre-commit scan finds drift, fix before commit. Capture deferred
 items in `.pi/project/watch.md` with an explicit re-check trigger.
 
 ### Post-commit review
 
-6. **⚠ BLOCKING — Dispatch `reviewer` subagent** to review the milestone's
-   files. The milestone is **not complete** until step 9 passes; the commit
+8. **⚠ BLOCKING — Dispatch `reviewer` subagent** to review the milestone's
+   files. The milestone is **not complete** until step 11 passes; the commit
    was a checkpoint, not the close.
 
    Give the reviewer exact file paths and the commit hash. Request it check:
@@ -119,7 +148,7 @@ items in `.pi/project/watch.md` with an explicit re-check trigger.
    like "what's next?" or "start M<N+1>" before this step completes is a
    prompt to finish the close-out, not skip it.
 
-   **Skip clause (use sparingly):** Step 6 MAY be skipped — with `## Reviewer
+   **Skip clause (use sparingly):** Step 8 MAY be skipped — with `## Reviewer
    verdict: **Skipped** — <rationale>` written in the session log — ONLY if
    ALL of the following are true:
 
@@ -137,15 +166,24 @@ items in `.pi/project/watch.md` with an explicit re-check trigger.
    write the rationale in one sentence, the milestone is not a candidate
    for skipping; dispatch the reviewer.
 
-   Skipping under the clause does NOT skip steps 7–9. Non-blocker assessment
+   Skipping under the clause does NOT skip steps 9–11. Non-blocker assessment
    and full test re-run still happen.
-7. **Address all blocker-level findings** before the next milestone. Fixes
+9. **Address all blocker-level findings** before the next milestone. Fixes
    are committed as `{MILESTONE}a`, `{MILESTONE}b`, etc. (e.g. M3a, M7b).
-8. **Non-blocker notes** (warnings, suggestions): assess each one. If
-   actionable, fix in-session or add to `.pi/project/polish.md`. If accepted
-   as-is, note why in the session log.
-9. **Re-run full test suite** after any fix commits. All tests must pass
-   before the next milestone begins.
+   For each fix, record in the session log:
+   - **Fix type: root-cause / workaround.**
+   - If workaround, add to `.pi/project/watch.md` with a re-check trigger
+     naming the underlying issue and when it should be revisited.
+10. **Non-blocker notes** (warnings, suggestions): assess each one. If
+    actionable, fix in-session or add to `.pi/project/polish.md`. If accepted
+    as-is, note why in the session log.
+11. **Re-run full test suite** after any fix commits. All tests must pass
+    before the next milestone begins.
+12. **Retrospective oracle (optional, every 2–3 milestones or phase boundary).**
+    Dispatch an oracle to check cross-milestone drift, process gaps, and
+    scaffold-improvement opportunities. Record findings in a `## Retrospective`
+    session-log section. This is not a substitute for the per-milestone oracle
+    or reviewer.
 
 ## Outstanding triggers
 
@@ -161,7 +199,7 @@ items in `.pi/project/watch.md` with an explicit re-check trigger.
 3. If a milestone was closed in the prior session, **verify the close-out
    sequence completed**:
    - The most recent session log has a `## Documentation hygiene` section
-     (steps 1–5) AND a `## Reviewer verdict` section (step 6 output).
+     (steps 1–7) AND a `## Reviewer verdict` section (step 8 output).
    - Git log shows the milestone commit, plus any `{MILESTONE}a/b/c`
      follow-ups if the reviewer found blockers.
    - The full test suite passes (project-specific command — see
@@ -172,7 +210,7 @@ items in `.pi/project/watch.md` with an explicit re-check trigger.
 
 ## Project specifics
 
-- **Template version:** `v0.4.0` (see `.pi/project/VERSION`). Methodology
+- **Template version:** `v0.4.1` (see `.pi/project/VERSION`). Methodology
   recipe lives in Obsidian at `Dev/Projects/pi-project/`. For *this*
   project, `.pi/project/` is authoritative; Obsidian is only consulted for
   "how the methodology works in general."

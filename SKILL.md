@@ -5,7 +5,7 @@ description: "Use when scaffolding, backfilling, or upgrading a `.pi/project/` t
 
 # Pi-Project Scaffold
 
-Interview the user about a new project, identify the main way the project could go wrong, then write the risk-appropriate subset of the `.pi/project/` v0.4.0 template in one batch. The user supplies thought; you handle file mechanics. **Right-sizing is the point** — small projects should NOT get the full scaffold. See `## Risk classification` below.
+Interview the user about a new project, identify the main way the project could go wrong, then write the risk-appropriate subset of the `.pi/project/` v0.4.1 template in one batch. The user supplies thought; you handle file mechanics. **Right-sizing is the point** — small projects should NOT get the full scaffold. See `## Risk classification` below.
 
 **This skill is self-contained.** Do not invoke brainstorming or writing-plans as a prerequisite. The interview below replaces them — it covers vision, scope, constraints, milestones, and decisions in one flow.
 
@@ -24,7 +24,7 @@ Templates live in `templates/` next to this file. Each `.tmpl` file uses HTML co
 
 - Project already has `.pi/project/` — refuse and explain. Never overwrite.
 - Project has legacy `.pi-project/` (from v0.3.x or earlier) — **refuse and print the migration command**, do not scaffold alongside, do not auto-migrate. Use this verbatim:
-  > "Legacy `.pi-project/` detected. v0.4.0 writes to `.pi/project/`. Migrate first, then re-invoke this skill:\n>\n>     mkdir -p .pi && git mv .pi-project .pi/project && echo v0.4.0 > .pi/project/VERSION\n>     # then ensure `.gitignore` has `/.pi/*` and `!/.pi/project/`\n>\n> Re-run the trigger after the move completes."
+  > "Legacy `.pi-project/` detected. v0.4.1 writes to `.pi/project/`. Migrate first, then re-invoke this skill:\n>\n>     mkdir -p .pi && git mv .pi-project .pi/project && echo v0.4.1 > .pi/project/VERSION\n>     # then ensure `.gitignore` has `/.pi/*` and `!/.pi/project/`\n>\n> Re-run the trigger after the move completes."
 
   Do NOT execute the migration yourself — the user owns destructive git operations on their own project.
 - One-shot scripts (<1 session of work) — recommend skipping the template entirely.
@@ -253,6 +253,10 @@ These become the first entries in `decisions.md` (M0-a, M0-b, …).
 
 **Skip this step entirely for risk profile (C) or (D).** Skinny scaffolds don't write `decisions.md`; the rationale conversation can still happen briefly, but record it in the first session log under `## Architectural notes` instead of in a dedicated decisions file.
 
+## Pre-implementation checkpoint for generated projects
+
+The generated `AGENTS.md` includes a pre-implementation gate for future milestones. For risk (B) projects, future agents must record any new milestone decisions in `decisions.md` before writing tests/code, or explicitly note "No new decisions for M{N}" in the session log. This is a template behavior change in v0.4.1; it prevents design choices from living only in conversation history.
+
 ## Pre-write checkpoint (soft warnings)
 
 Before writing files, audit the interview against these markers. Each is a **signal of likely under-specification, not a hard block**. The verbosity of the warning is the point: it makes the user pause both at the section *and* at the rule itself.
@@ -323,15 +327,12 @@ Before the closing actions, verify the batch wrote what you think it wrote. Admo
 
 Run **one** batched check:
 
-1. **No unsubstituted placeholders.** Search every file just written for `<!-- ` patterns matching the substitution markers (`<!-- VISION:`, `<!-- M0_`, `<!-- DECISIONS:`, `<!-- PROJECT_NAME -->`, `<!-- IDENTITY:`, `<!-- TODAY`, `<!-- ONE_LINE_DECISION -->`, etc.). Any hit = the substitution failed; **fix that file and re-verify** before continuing. HTML comments that are *deliberate template guidance* (e.g., the date-semantics comment block in `plan.md.tmpl`'s `## Done` section) should be deleted from the shipped output too — they were instructions for *you*, not the user.
-
+1. **No unsubstituted placeholders.** Search every file just written for `<!-- ` patterns matching the substitution markers (`<!-- VISION:`, `<!-- M0_`, `<!-- DECISIONS:`, `<!-- PROJECT_NAME -->`, `<!-- IDENTITY:`, `<!-- TODAY`, `<!-- ONE_LINE_DECISION -->`, etc.). Any hit = the substitution failed; **fix that file and re-verify** before continuing. HTML comments that are *deliberate template guidance* (e.g. the close-out comment block in `session-log.md.tmpl` and the date-semantics comment block in `plan.md.tmpl`) should be deleted from the shipped output too — they were instructions for *you*, not the user.
 2. **Session-log filename matches pre-flight date.** Confirm `.pi/project/session-log/<TODAY>-001.md` exists where `<TODAY>` is the shell-anchored date from pre-flight step 4. A mismatch means a stale date was substituted from training data; rewrite the file with the correct name and delete the wrong one.
-
-3. **Decisions block expanded.** `decisions.md` must contain at least one `## M0-a:` heading with substituted content (not the literal template block). If step 9 of the interview produced N decisions, expect N `## M0-{a,b,c…}` headings.
-
+3. **Decisions block expanded for risk (B).** `decisions.md` must contain at least one `## M0-a:` heading with substituted content (not the literal template block). If step 9 of the interview produced N decisions, expect N `## M0-{a,b,c…}` headings.
 4. **M0 sub-tasks expanded.** `plan.md`'s `## Currently working on` section must contain the actual task list from interview step 8, not the template's three empty `- [ ]` bullets.
-
 5. **Identity paragraph populated in `AGENTS.md`.** Should be ~2–3 sentences pulled from charter Vision + Constraints, not the literal `<!-- IDENTITY: -->` comment.
+6. **Version bumped.** `.pi/project/VERSION`, `AGENTS.md` Project specifics, the first session log, and suggested scaffold commit messages must all agree on the same template version.
 
 If any check fails, fix and re-verify. **Do not print the success tree in closing actions if the scaffold is incomplete** — silent partial scaffolds are worse than visible failures.
 
@@ -345,13 +346,13 @@ After all files written:
 
    **Case A — not inside any git repo.** (`git rev-parse --show-toplevel 2>/dev/null` empty/non-zero.)
    - Write a sensible `.gitignore` for the detected tech stack (Node: `node_modules/`, `dist/`, `*.log`; Rust: `target/`; Python: `__pycache__/`, `*.pyc`, `.venv/`; etc.). Always include editor/OS noise (`.DS_Store`, `.vscode/`, `.idea/`, `*.swp`). If the project will write local runtime state outside the repo (e.g. `~/.pi/agent/*.json` for Pi extensions), add a defensive entry that catches accidental copies into the repo.
-   - Run `git init -b main`, `git add -A`, commit with `chore: scaffold .pi/project (v0.4.0)` plus a body listing what was created and the risk classification. Use `-c user.email=… -c user.name=…` only if `git config user.email` is empty; otherwise inherit ambient config.
+   - Run `git init -b main`, `git add -A`, commit with `chore: scaffold .pi/project (v0.4.1)` plus a body listing what was created and the risk classification. Use `-c user.email=… -c user.name=…` only if `git config user.email` is empty; otherwise inherit ambient config.
    - Confirm: `git log --oneline` shows one commit, `git status` is clean.
 
-   **Case B — CWD is an existing repo root.** (`show-toplevel` equals CWD.) Skip `git init`. `git add -A` the scaffold files and commit with the same `chore: scaffold .pi/project (v0.4.0)` message. If the working tree was dirty before scaffolding, ASK whether to include those changes in this commit or stash them — bundling unrelated work into a scaffold commit is usually wrong.
+   **Case B — CWD is an existing repo root.** (`show-toplevel` equals CWD.) Skip `git init`. `git add -A` the scaffold files and commit with the same `chore: scaffold .pi/project (v0.4.1)` message. If the working tree was dirty before scaffolding, ASK whether to include those changes in this commit or stash them — bundling unrelated work into a scaffold commit is usually wrong.
 
    **Case C — CWD is inside a larger repo (monorepo / workspace / extension dir under a versioned parent).** (`show-toplevel` returns an ancestor of CWD.) **Never `git init` here.** That creates a nested repo — git tolerates it but treats it inconsistently (inner files become untracked from the outer repo's POV; outer hooks/CI/tooling won't see them; submodule semantics aren't auto-applied).
-   - Default: commit the scaffold into the parent repo with `chore(<subdir>): scaffold .pi/project (v0.4.0)` to scope by subproject.
+   - Default: commit the scaffold into the parent repo with `chore(<subdir>): scaffold .pi/project (v0.4.1)` to scope by subproject.
    - If the user explicitly wants this subproject to be its OWN repo (rare): tell them to move the directory outside the parent first, then re-run scaffold. Don't try to nest.
    - **Ask before committing** in Case C — it's rarer than A/B, and the parent's working-tree state matters more.
 
@@ -361,7 +362,7 @@ After all files written:
 
 - **Don't write files mid-interview.** The checkpoint exists for a reason — partial answers produce partial charters that rot.
 - **Don't accept "I don't know" without probing.** If the user genuinely doesn't know the answer to a charter question, that's a *real* finding — record it as a known-unknown decision entry, with a re-check trigger in `watch.md`. Don't bury it with a placeholder.
-- **Don't suggest extending the template** during scaffolding (risks.md, glossary.md, etc.). Wait until the user feels the pain — that's the v0.4.0 template policy.
+- **Don't suggest extending the template** during scaffolding (risks.md, glossary.md, etc.). Wait until the user feels the pain — that's the v0.4.1 template policy.
 - **Don't auto-migrate** legacy `.pi-project/` folders. The refuse-with-migration-command path in `## When NOT to use` is the only sanctioned route — print the command, let the user run it. Same rule for older `.pi/project/` layouts the user mentions in passing: migration is explicit, not automatic.
 - **Don't run shell commands beyond pre-flight checks, file writes, and the closing git step.** Git handling at close is mandatory but adapts to context (Case A/B/C in Closing actions step 3); **never blindly `git init` inside an existing repo**. Everything else — `npm init`, `cargo init`, `pip install`, `tsc --init`, running tests, anything that touches dependencies or generates code — stays out of scaffolding. The scaffold's job ends at "project state captured in version control"; the project's job begins after.
 - **Don't leave HTML comments un-substituted** in shipped files. The templates use them as substitution markers, not as documentation.
