@@ -3,7 +3,7 @@
 ## Milestone(s) covered
 
 <!-- MILESTONE_COVERED:
-     - New project: "Pre-M0 — scaffolding `.pi-project/` template (v0.2)."
+     - New project: "Pre-M0 — scaffolding `.pi/project/` template (v0.4.0)".
      - Retroactive: "M<N> (delivered YYYY-MM-DD or short-SHA-range like fa0477f..844c6db) + Pre-M<N+1> scaffolding (retroactive)." -->
 
 ## Summary
@@ -11,7 +11,7 @@
 <!-- SUMMARY:
      - New project: use these bullets verbatim, substituting N:
        - Interviewed user on vision, scope, constraints, milestones, and M0 sub-tasks.
-       - Created `.pi-project/` with `charter.md`, `plan.md`, `decisions.md`
+       - Created `.pi/project/` with `charter.md`, `plan.md`, `decisions.md`
          (entries M0-a through M0-<N>), `watch.md`, `polish.md`,
          `gotchas-link.md`, `VERSION`.
        - Created `AGENTS.md` at repo root with pre-commit hygiene checklist.
@@ -20,7 +20,7 @@
      - Retroactive: structure as TWO bullet groups instead:
        **M<N> — <one-liner>:** 4-6 bullets covering shipped work, anchored
        to git commits where useful.
-       **Pre-M<N+1> — `.pi-project/` scaffolding (retroactive):** 4 bullets
+       **Pre-M<N+1> — `.pi/project/` scaffolding (retroactive):** 4 bullets
        covering this scaffold session.
        Include the fidelity caveat: decisions inferred from code/git history
        may have reconstructed (not lived) alternatives. -->
@@ -47,6 +47,23 @@
      - "Should we add CI from M1 or wait for M3?"
      - "Does the 'no telemetry' constraint extend to crash reports?"
      - "M2 mentions 'multiplayer' — sync model still TBD."
+     they go here. -->
 
      If the interview surfaced known unknowns (per anti-pattern in skill),
      they go here. -->
+
+<!--
+  SESSION LOGS THAT CLOSE A MILESTONE must also include the following two
+  sections (per `AGENTS.md` close-out sequence). Leave them out of this
+  first scaffolding session log — there's no milestone closing here.
+
+  ## Documentation hygiene
+  (steps 1–5 of close-out: stale milestone refs, docstring drift, watch.md
+  triggers, polish.md bucket, charter drift. Note findings even if clean.)
+
+  ## Reviewer verdict
+  (step 6 output: reviewer subagent verdict, blocker/non-blocker findings,
+  links to fix commits. If step 6 was skipped under the skip-clause in
+  AGENTS.md, this section must still exist with `**Skipped — <rationale>**`
+  as its body. Silent omission is forbidden.)
+-->

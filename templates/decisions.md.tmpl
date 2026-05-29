@@ -6,6 +6,19 @@ Append-only. One block per design decision. See
 If a past decision is reversed, **append a new entry** citing the
 old one — never edit the old entry.
 
+**Cross-reference syntax** (use inline in any decision's body):
+
+- `Cites M0-a.` — builds on / depends on a prior decision.
+- `Amends M0-a.` — changes parameters of a prior decision without
+  overturning it (e.g. tuning a constant).
+- `Reverses M0-a.` — explicitly overturns a prior decision. Explain why
+  the original was the right call at the time and what new evidence
+  forced the reversal.
+
+Decision IDs are stable forever. M0-a stays M0-a even after it's amended
+or reversed; new entries get new IDs (M0-d, M1-a, etc.). This is what
+makes the log auditable.
+
 ---
 
 <!-- DECISIONS: one block per choice from interview step 9.
